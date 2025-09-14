@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Evan's Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Comic Neue', cursive;
+      background-color: #e0f0ff;
+      color: #003366;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: left;
+      color: #0055aa;
+    }
+    label {
+      display: block;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    textarea, input[type="date"] {
+      width: 100%;
+      margin-top: 10px;
+      font-size: 16px;
+      padding: 10px;
+      border: 2px solid #99ccff;
+      border-radius: 8px;
+      background-color: #f0f8ff;
+    }
+    .button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #3399ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .entry-list {
+      margin-top: 30px;
+    }
+    .entry {
+      background-color: #d0e7ff;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    #login {
+      max-width: 300px;
+      margin: 100px auto;
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #aaa;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<div id="login">
+  <h2>Login</h2>
+  <input type="text" id="username" placeholder="Username" />
+  <input type="password" id="password" placeholder="Password" />
+  <button class="button" onclick="checkLogin()">Login</button>
+</div>
+
+<div class="container" id="journal" style="display:none;">
+  <h1>Evan's Journal</h1>
+
+  <label for="entryDate">Date:</label>
+  <input type="date" id="entryDate" />
+
+  <label for="entry">Journal Entry:</label>
+  <textarea id="entry" placeholder="Write your thoughts here..."></textarea>
+
+  <label for="prayer">Dear God,</label>
+  <textarea id="prayer" placeholder="Write your prayer here..."></textarea>
+  <p><em>In Jesus Name I Pray, Amen.</em></p>
+
+  <button class="button" onclick="saveEntry()">Save Entry</button>
+
+  <div class="entry-list" id="entries">
+    <h2>Past Entries</h2>
+  </div>
+</div>
+
+<script>
+  const correctUsername = "egsuy@student.jca.edu.ph";
+  const correctPassword = "11556654433221";
+
+  function checkLogin() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    if (user === correctUsername && pass === correctPassword) {
+      document.getElementById("login").style.display = "none";
+      document.getElementById("journal").style.display = "block";
+      setTodayDate();
+      loadEntries();
+    } else {
+      alert("Incorrect login. Try again.");
+    }
+  }
+
+  function setTodayDate() {
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("entryDate").value = today;
+  }
+
+  function saveEntry() {
+    const entry = document.getElementById("entry").value;
+    const prayer = document.getElementById("prayer").value;
+    const date = new Date(document.getElementById("entryDate").value);
+    const formattedDate = date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    if (entry.trim() === "" && prayer.trim() === "") return;
+
+    const saved = JSON.parse(localStorage.getItem("evanJournal") || "[]");
+    saved.push({
+      date: formattedDate,
+      entry,
+      prayer
+    });
+    localStorage.setItem("evanJournal", JSON.stringify(saved));
+    document.getElementById("entry").value = "";
+    document.getElementById("prayer").value = "";
+    setTodayDate();
+    loadEntries();
+  }
+
+  function loadEntries() {
+    const saved = JSON.parse(localStorage.getItem("evanJournal") || "[]");
+    const container = document.getElementById("entries");
+    container.innerHTML = "<h2>Past Entries</h2>";
+    saved.forEach((item) => {
+      const div = document.createElement("div");
+      div.className = "entry";
+      div.innerHTML = `<strong>${item.date}</strong><p>${item.entry}</p><p><em>Dear God,</em> ${item.prayer} <em>In Jesus Name I Pray, Amen.</em></p>`;
+      container.appendChild(div);
+    });
+  }
+</script>
+
+</body>
+</html>
